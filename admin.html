@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard Admin – SS Parfumerie</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{
+  margin:0;
+  font-family:Inter,sans-serif;
+  background:#f6f4ff;
+}
+
+/* LOGIN */
+#loginPage {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+.login-card {
+  background:white;
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.1);
+  width:350px;
+}
+.login-card h2{
+  text-align:center;
+  margin-bottom:20px;
+}
+.login-card input, .login-card button{
+  width:100%;
+  padding:12px;
+  margin-bottom:12px;
+  border-radius:10px;
+  border:1px solid #ddd;
+}
+.login-card button{
+  background:#6d28d9;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+
+/* MENU BTN */
+.menu-btn{
+  display:none;
+  position:fixed;
+  top:15px;
+  left:15px;
+  z-index:1001;
+  background:#6d28d9;
+  color:white;
+  border:none;
+  padding:10px 15px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+/* SIDEBAR */
+.sidebar{
+  position:fixed;
+  width:260px;
+  height:100vh;
+  background:linear-gradient(180deg,#6d28d9,#7c3aed);
+  color:white;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+
+/* LOGO */
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:30px;
+}
+.logo img{
+  width:45px;
+  height:45px;
+  border-radius:50%;
+}
+
+/* MENU */
+.sidebar a{
+  display:block;
+  padding:10px;
+  border-radius:8px;
+  color:white;
+  text-decoration:none;
+  margin-bottom:10px;
+  transition:0.3s;
+}
+.sidebar a:hover{
+  background:rgba(255,255,255,0.2);
+}
+
+/* LOGOUT */
+.logout-btn{
+  background:#ef4444;
+  border:none;
+  padding:12px;
+  border-radius:10px;
+  color:white;
+  cursor:pointer;
+  transition:0.3s;
+}
+.logout-btn:hover{
+  opacity:0.9;
+}
+
+/* MAIN */
+main{
+  margin-left:280px;
+  padding:40px;
+}
+
+.welcome{
+  background:linear-gradient(90deg,#6d28d9,#9333ea);
+  color:white;
+  padding:25px;
+  border-radius:20px;
+  margin-bottom:30px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.1);
+  text-align:center;
+  max-width:600px;
+  margin-left:auto;
+  margin-right:auto;
+}
+.welcome h2{
+  font-size:28px;
+  margin-bottom:10px;
+}
+.welcome p{
+  opacity:0.9;
+  font-size:16px;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:20px;
+}
+.card{
+  background:white;
+  padding:25px;
+  border-radius:18px;
+  box-shadow:0 20px 40px rgba(0,0,0,.05);
+}
+input, select, button{
+  width:100%;
+  padding:12px;
+  margin-bottom:12px;
+  border-radius:10px;
+  border:1px solid #ddd;
+}
+button{
+  background:#6d28d9;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+.product-card{
+  background:#f3f0ff;
+  padding:15px;
+  margin-bottom:10px;
+  border-radius:10px;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .menu-btn{display:block;}
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.active{transform:translateX(0);}
+  main{margin-left:0;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div class="login-card">
+    <h2>Connexion Admin</h2>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Mot de passe">
+    <button onclick="login()">Se connecter</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" style="display:none;">
+  <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div>
+      <div class="logo">
+        <img src="logo.png" alt="SS Parfumerie Logo">
+        <div>
+          <strong>SS Parfumerie</strong><br>
+          <small>Admin</small>
+        </div>
+      </div>
+      <a href="#products">📦 Produits</a>
+    </div>
+    <button class="logout-btn" onclick="logout()">🚪 Déconnexion</button>
+  </div>
+
+  <main>
+    <div class="welcome">
+      <h2>Bienvenue 👋</h2>
+      <p>Bienvenue sur le dashboard d'administration de SS Parfumerie</p>
+    </div>
+
+    <h1>Dashboard Admin</h1>
+    <div class="grid">
+      <div class="card" id="products">
+        <h3>Ajouter / Modifier un parfum</h3>
+        <input type="hidden" id="productId">
+        <input id="productName" placeholder="Nom du parfum">
+        <input id="productPrice" type="number" placeholder="Prix (FCFA)">
+        <select id="category">
+          <option value="">Catégorie</option>
+          <option>Homme</option>
+          <option>Femme</option>
+        </select>
+        <select id="scent">
+          <option value="">Senteur</option>
+          <option>Floral</option>
+          <option>Oriental</option>
+          <option>Boisé</option>
+        </select>
+        <input id="stock" type="number" placeholder="Stock" min="0">
+        <input type="file" id="image" accept="image/*">
+        <button onclick="submitProduct()">Enregistrer</button>
+      </div>
+
+      <div class="card">
+        <h3>Parfums</h3>
+        <div id="productsList"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const API = "http://76.13.37.17:5000";
+
+/* AUTH */
+function login(){
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+
+  const adminEmail = "admin@ssparfumerie.com";
+  const adminPass = "admin123";
+
+  if(email === adminEmail && password === adminPass){
+    localStorage.setItem('token','authenticated');
+    showDashboard();
+  } else {
+    alert("Email ou mot de passe incorrect");
+  }
+}
+
+function showDashboard(){
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  loadProducts();
+}
+
+function logout(){
+  if(confirm("Voulez-vous vous déconnecter ?")){
+    localStorage.removeItem("token");
+    location.reload();
+  }
+}
+
+/* Check token on load */
+window.onload = () => {
+  if(localStorage.getItem('token')){
+    showDashboard();
+  }
+}
+
+/* SIDEBAR */
+function toggleSidebar(){
+  document.querySelector(".sidebar").classList.toggle("active");
+}
+
+/* LOAD PRODUITS */
+async function loadProducts(){
+  try{
+    const res = await fetch(`${API}/products`);
+    const data = await res.json();
+
+    const container = document.getElementById("productsList");
+    container.innerHTML = '';
+
+    data.forEach(p=>{
+      container.innerHTML += `
+        <div class="product-card">
+          <h4>${p.name}</h4>
+          <p>Prix : ${p.price} FCFA</p>
+          <p>Catégorie : ${p.category || '-'}</p>
+          <p>Senteur : ${p.scent || '-'}</p>
+          <p>Stock : ${p.stock || 0}</p>
+          ${p.image ? `<img src="${API}/uploads/${p.image}" width="80">` : ''}
+          <button onclick="editProduct(${p.id})">✏️ Modifier</button>
+          <button onclick="deleteProduct(${p.id})">🗑 Supprimer</button>
+        </div>
+      `;
+    });
+
+  }catch(err){
+    console.error(err);
+    alert("Erreur chargement produits");
+  }
+}
+
+/* SUBMIT */
+async function submitProduct(){
+  const id = document.getElementById("productId").value;
+
+  const formData = new FormData();
+  formData.append("name", document.getElementById("productName").value);
+  formData.append("price", document.getElementById("productPrice").value);
+  formData.append("category", document.getElementById("category").value);
+  formData.append("scent", document.getElementById("scent").value);
+  formData.append("stock", parseInt(document.getElementById("stock").value)||0);
+
+  const imageFile = document.getElementById("image").files[0];
+  if(imageFile) formData.append("image", imageFile);
+
+  const method = id ? "PUT" : "POST";
+  const url = id ? `${API}/products/${id}` : `${API}/products`;
+
+  try{
+    const res = await fetch(url,{method,body:formData});
+    if(!res.ok) throw new Error();
+
+    alert("Produit enregistré !");
+    resetForm();
+    loadProducts();
+
+  }catch(err){
+    alert("Erreur enregistrement");
+  }
+}
+
+/* RESET */
+function resetForm(){
+  document.getElementById("productId").value='';
+  document.getElementById("productName").value='';
+  document.getElementById("productPrice").value='';
+  document.getElementById("category").value='';
+  document.getElementById("scent").value='';
+  document.getElementById("stock").value='';
+  document.getElementById("image").value='';
+}
+
+/* EDIT & DELETE */
+function editProduct(id){
+  // Exemple : fetch produit spécifique
+  fetch(`${API}/products/${id}`).then(r=>r.json()).then(p=>{
+    document.getElementById("productId").value = p.id;
+    document.getElementById("productName").value = p.name;
+    document.getElementById("productPrice").value = p.price;
+    document.getElementById("category").value = p.category;
+    document.getElementById("scent").value = p.scent;
+    document.getElementById("stock").value = p.stock;
+  });
+}
+
+function deleteProduct(id){
+  if(confirm("Supprimer ce produit ?")){
+    fetch(`${API}/products/${id}`, {method:'DELETE'})
+      .then(()=>loadProducts());
+  }
+}
+</script>
+
+</body>
+</html>
